@@ -12,10 +12,9 @@ class Usuario:
     def __init__(self, matricula, nome, senha, papeis, supervisor=None):
         self.matricula = matricula
         self.nome = nome
-        self.papeis = papeis
-        self.supervisor = supervisor
-        self.situacao = "ativo"
-
+        self.papeis = papeis               # ex.: ["solicitante", "supervisor"]
+        self.supervisor = supervisor       # matrícula de quem aprova os pedidos dele
+        self.situacao = "ativo"            # pendente, ativo, recusado ou inativo
         # O _ na frente avisa: atributo interno, ninguém de fora mexe
         self._sal = secrets.token_hex(8)
         self._senha_hash = self._resumir(senha)
@@ -33,41 +32,32 @@ class Usuario:
     def tem_papel(self, papel):
         return papel in self.papeis
 
-    
-    # Verifica se a pessoa tem permissão para realizar uma ação
+    # True se algum dos papéis dela dá essa permissão (e o cadastro está ativo)
     def pode(self, permissao):
         if self.situacao != "ativo":
             return False
-
         for papel in self.papeis:
             if permissao in PERMISSOES[papel]:
                 return True
-
         return False
 
-    
-    # Devolve todas as permissões dos cargos, sem repetir
+    # Junta as permissões de todos os papéis, sem repetir
     def permissoes(self):
         lista = []
-
         for papel in self.papeis:
             for permissao in PERMISSOES[papel]:
                 if permissao not in lista:
                     lista.append(permissao)
-
         return lista
 
-    
-    # Troca a senha se a senha atual estiver correta
+    # Troca a senha, só se a atual estiver certa
     def trocar_senha(self, atual, nova):
-        if self.conferir_senha(atual):
-            self._senha_hash = self._resumir(nova)
-            return True
+        if not self.conferir_senha(atual):
+            return False
+        self._senha_hash = self._resumir(nova)
+        return True
 
-        return False
-
-    
-    # Devolve os dados do usuário em um dicionário
+    # Os dados que podem sair na API — a senha nunca entra aqui
     def para_dicionario(self):
         return {
             "matricula": self.matricula,
@@ -75,5 +65,5 @@ class Usuario:
             "papeis": self.papeis,
             "permissoes": self.permissoes(),
             "supervisor": self.supervisor,
-            "situacao": self.situacao
+            "situacao": self.situacao,
         }

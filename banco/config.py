@@ -29,4 +29,3 @@ CONFIG = {
     "ssl_verify_identity": True,
 
 }
-

@@ -1,37 +1,31 @@
-# produtos/rotas.py — estoque
-
- 
+# usuarios/rotas.py — entrar, ver quem sou e sair
+# A rota é fina de propósito: recebe, chama o serviço e devolve.
 
 from fastapi import APIRouter
-
 from pydantic import BaseModel
 
- 
+from api.deps import Token, UsuarioAtual
+from usuarios import servico
 
-from api.deps import UsuarioAtual
+router = APIRouter(prefix="/auth", tags=["Login"])
 
-from produtos import servico
 
- 
+# O formato do que chega no login (sem um dos campos, o FastAPI recusa com 422)
+class LoginEntrada(BaseModel):
+    matricula: str
+    senha: str
 
-router = APIRouter(prefix="/produtos", tags=["Produtos e estoque"])
 
- 
+@router.post("/login", summary="Entrar no sistema")
+def entrar(dados: LoginEntrada):
+    return servico.entrar(dados.matricula, dados.senha)
 
- 
 
-# O formato do que chega na entrada e na saída
+@router.get("/eu", summary="Quem está logado")
+def eu(quem: UsuarioAtual):
+    return quem.para_dicionario()
 
-class QuantidadeEntrada(BaseModel):
 
-    quantidade: int
-
- 
-
- 
-
-@router.get("", summary="Listar o estoque")
-
-def listar(quem: UsuarioAtual):
-
-    return servico.listar(quem)
+@router.post("/sair", summary="Sair do sistema")
+def sair(quem: UsuarioAtual, credencial: Token):
+    return servico.sair(credencial.credentials)

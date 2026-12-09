@@ -1,5 +1,7 @@
 # banco/conexao.py — abre a conexão com o MySQL
 
+# banco/conexao.py — abre a conexão com o MySQL
+
 # Todo repositório chama conectar() quando precisa falar com o banco.
 
  
